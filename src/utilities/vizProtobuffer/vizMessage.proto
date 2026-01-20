@@ -447,3 +447,27 @@ message VizBroadcastSyncSettings{
     int32 showVelocityFrame = 9;                      // Value of 0 (protobuffer default) to use viz default, -1 for false, 1 for true
     repeated int32 truePathBodySetting = 10;          // First value: is desired body setting a spacecraft? 1 for true, -1 for false, 0 to use viz default setting; Second value: index of desired body; Third Value: index of second body if rotating frame desired
 }
+
+// NEW: Control message from external client to Basilisk
+message VizControl {
+    enum Action {
+        UPDATE = 0;  // Execute single timestep
+        GET = 1;     // Read a message
+        SET = 2;     // Write a message
+    }
+
+    Action action = 1;
+    string messageName = 2;      // For GET/SET: message registry key
+    bytes messageData = 3;       // For SET: pickled Python message payload
+    bool returnState = 4;        // For UPDATE: return full VizMessage?
+}
+
+// NEW: Response from Basilisk to client
+message VizResponse {
+    bool success = 1;
+    string errorMessage = 2;
+
+    // For GET response
+    bytes messageData = 3;       // Pickled Python message payload
+    uint64 timeWritten = 4;      // [ns]
+}

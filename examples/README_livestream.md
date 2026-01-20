@@ -48,6 +48,58 @@ The receiver will perform a handshake and begin printing spacecraft state data a
   1. Handshake (PING/PONG/PING/ACK)
   2. For each timestep: Receive `SIM_UPDATE` multi-part message, send `OK` acknowledgment.
 
+## External Control Protocol (UPDATE, GET, SET)
+
+The livestream system has been extended to allow full bidirectional control from external Python scripts. This enables a client to drive the simulation timestep-by-timestep and read/write any registered Basilisk messages.
+
+### Files
+- `control_loop_handler.py`: Server-side module to be used in your main Basilisk script.
+- `external_control_client.py`: Client library for your external control script.
+- `example_external_control.py`: Demonstrates all three actions.
+
+### How to Use
+
+1. **Modify your simulation script:**
+   Replace your simulation execution loop with the `ControlLoopHandler`.
+
+   ```python
+   from control_loop_handler import ControlLoopHandler
+   
+   # After InitializeSimulation()
+   handler = ControlLoopHandler(scSim, port=5556)
+   
+   # Register any messages you want to GET or SET
+   handler.register_message("scStateOutMsg", scObject.scStateOutMsg)
+   handler.register_message("gyroMeasOutMsg", gyro_obj.gyroMeasOutMsg)
+   
+   # Start the blocking control loop
+   handler.run()
+   ```
+
+2. **Run your simulation script.** It will wait for a connection on port 5556.
+
+3. **Run your external control client:**
+   ```python
+   from external_control_client import BasiliskControlClient
+   
+   client = BasiliskControlClient(port=5556)
+   
+   # 1. UPDATE: Execute single step
+   client.update()
+   
+   # 2. GET: Read a message
+   gyro_data = client.get("gyroMeasOutMsg")
+   print(gyro_data.omega_BN_B)
+   
+   # 3. SET: Write a message
+   client.set("someInMsg", new_payload)
+   ```
+
+### Core Actions
+- **UPDATE**: Advances the simulation by exactly one task timestep.
+- **GET**: Retrieves the current payload of any registered message.
+- **SET**: Writes a new payload to a registered message. This is useful for injecting external commands or disturbances.
+
 ## Data Structure Architecture
 
 The visualization system uses a three-layer architecture to move data from C++ dynamics to Python/Unity:
