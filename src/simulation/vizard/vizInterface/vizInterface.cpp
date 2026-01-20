@@ -138,6 +138,24 @@ void VizInterface::Reset(uint64_t CurrentSimNanos)
             bskLogger.bskLog(BSK_ERROR, "vizInterface: spacecraft msg not linked.");
         }
 
+        /* Check Gyro input messages */
+        {
+            MsgCurrStatus gyroStatus;
+            gyroStatus.dataFresh = false;
+            gyroStatus.lastTimeTag = 0xFFFFFFFFFFFFFFFF;
+            scIt->gyroInMsgStatus.clear();
+            scIt->gyroInMessage.clear();
+            for (size_t idx = 0; idx < (size_t) scIt->gyroInMsgs.size(); idx++)
+            {
+                if (!scIt->gyroInMsgs.at(idx).isLinked()) {
+                    bskLogger.bskLog(BSK_ERROR, "vizInterface: Gyro(%zu) msg not linked.", idx);
+                }
+                scIt->gyroInMsgStatus.push_back(gyroStatus);
+                GyroMsgPayload logMsg = {};
+                scIt->gyroInMessage.push_back(logMsg);
+            }
+        }
+
         /* Check CSS data input messages */
         {
             MsgCurrStatus cssStatus;
@@ -267,6 +285,23 @@ void VizInterface::ReadBSKMessages()
                 scIt->scStateInMsgStatus.dataFresh = true;
             }
             scIt->scStateMsgBuffer = localSCStateArray;
+        }
+
+        /* Read BSK Gyro constellation msg */
+        {
+        for (size_t idx=0;idx< (size_t) scIt->gyroInMsgs.size(); idx++) {
+            if (scIt->gyroInMsgs[idx].isLinked()){
+                GyroMsgPayload localGyroArray;
+                localGyroArray = scIt->gyroInMsgs.at(idx)();
+
+                if(scIt->gyroInMsgs.at(idx).isWritten() &&
+                   scIt->gyroInMsgs.at(idx).timeWritten() != scIt->gyroInMsgStatus[idx].lastTimeTag) {
+                    scIt->gyroInMsgStatus[idx].lastTimeTag = scIt->gyroInMsgs.at(idx).timeWritten();
+                    scIt->gyroInMsgStatus[idx].dataFresh = true;
+                    scIt->gyroInMessage[idx] = localGyroArray;
+                }
+            }
+        }
         }
 
         /* Read BSK RW constellation msg */
@@ -919,6 +954,29 @@ void VizInterface::WriteProtobuffer(uint64_t CurrentSimNanos)
                     //cssConfLogInMsgId[idx].dataFresh = false;
                 }
             }
+
+
+
+            /*! Write Gyro output msg */
+            for (size_t idx = 0; idx < (size_t) scIt->gyroInMsgs.size(); idx++)
+            {
+                if (scIt->gyroInMsgs[idx].isLinked() && scIt->gyroInMsgStatus[idx].dataFresh){
+                    vizProtobufferMessage::VizMessage::Gyro* gyro = scp->add_gyros();
+                    for (int i=0; i<3; i++){
+                        gyro->add_angularvelocity(scIt->gyroInMessage[idx].omega_BN_B[i]);
+                    }
+                }
+            }
+
+
+
+
+
+
+
+
+
+
 
             // Write generic sensor messages
             for (size_t idx =0; idx < (size_t) scIt->genericSensorList.size(); idx++) {

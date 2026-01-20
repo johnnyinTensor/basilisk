@@ -19,6 +19,7 @@
 #include "architecture/msgPayloadDefC/PowerStorageStatusMsgPayload.h"
 #include "architecture/msgPayloadDefC/FuelTankMsgPayload.h"
 #include "architecture/msgPayloadDefC/ColorMsgPayload.h"
+#include "msgPayloadDefC/GyroMsgPayload.h" // Add this line
 
 #include "architecture/msgPayloadDefCpp/CSSConfigLogMsgPayload.h"
 #include "architecture/msgPayloadDefCpp/THROutputMsgPayload.h"
@@ -346,6 +347,10 @@ VizSpacecraftData
     std::vector<ReadFunctor<RWConfigLogMsgPayload>> rwInMsgs;   //!< (Optional) Vector of incoming RW state messages.
     std::vector<MsgCurrStatus> rwInMsgStatus;                   //!< (Private) RW msg status vector
     std::vector<RWConfigLogMsgPayload> rwInMessage;             //!< (Private) RW message data vector
+
+    std::vector<ReadFunctor<GyroMsgPayload>> gyroInMsgs;        //!< (Optional) Vector of incoming Gyro state messages.
+    std::vector<MsgCurrStatus> gyroInMsgStatus;                 //!< (Private) Gyro msg status vector
+    std::vector<GyroMsgPayload> gyroInMessage;                  //!< (Private) Gyro message data vector
 
     std::vector<ReadFunctor<CSSConfigLogMsgPayload>> cssInMsgs; //!< (Optional) Vector of CSS config log messages
     std::vector<MsgCurrStatus> cssConfLogInMsgStatus;           //!< (Private) status of the incoming array of css configuration log messages

@@ -73,6 +73,7 @@ message VizMessage{
         repeated MultiShape multiShapes = 17;         // (Optional) Multi-Shape-Model (MSM)
         repeated Ellipsoid ellipsoids = 18;           // (Optional) Ellipsoid Heads Up Displays
         string parentSpacecraftName = 19;             // Name of the main spacecraft body that this spacecraft object should be considered a component of. Required if this spacecraft object is a subcomponent of a larger craft (i.e. deployable solar panel)
+        repeated Gyro gyros = 20;
 }
 
     message ReactionWheel{ //ONLY REQUIRED IF RW HUD/PANEL DESIRED
@@ -85,6 +86,10 @@ message VizMessage{
         double wheelTorque = 6;             // [N m] RWArrayTorqueIntMsg.motorTorque
         double maxSpeed = 7;                // [rad/s] (Optional) maximum RW speed capability
         double maxTorque = 8;               // [N m] (Optional) maximum RW torque capability
+    }
+
+    message Gyro{
+        repeated double angularVelocity = 1; // [rad/s] omega_BN_B
     }
 
     message Thruster{ //ONLY REQUIRED IF THRUSTER HUD/PANEL DESIRED
